@@ -11,7 +11,7 @@ class Fleet
     ) {
     }
 
-    public function addVehicle(Vehicle $vehicle): void
+    public function registerVehicle(Vehicle $vehicle): void
     {
         $this->vehicles[] = $vehicle;
     }
