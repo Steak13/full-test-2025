@@ -2,6 +2,8 @@
 
 namespace Domain;
 
+use Domain\Exception\VehicleAlreadyRegisteredException;
+
 class Fleet
 {
     public function __construct(
@@ -13,6 +15,9 @@ class Fleet
 
     public function registerVehicle(Vehicle $vehicle): void
     {
+        if ($this->hasVehicle($vehicle)) {
+            throw new VehicleAlreadyRegisteredException();
+        }
         $this->vehicles[] = $vehicle;
     }
 

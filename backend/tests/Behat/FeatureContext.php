@@ -6,6 +6,7 @@ use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
+use Domain\Exception\VehicleAlreadyRegisteredException;
 use Domain\Fleet;
 use PHPUnit\Framework\Assert;
 use Domain\Vehicle;
@@ -28,6 +29,7 @@ class FeatureContext implements Context
     }
 
     #[When('I register this vehicle into my fleet')]
+    #[Given('I have registered this vehicle into my fleet')]
     public function iRegisterThisVehicleIntoMyFleet(): void
     {
         $this->fleet->registerVehicle($this->vehicle);
@@ -38,5 +40,16 @@ class FeatureContext implements Context
     {
         Assert::assertNotNull($this->fleet);
         Assert::assertTrue($this->fleet->hasVehicle($this->vehicle));
+    }
+
+    #[When('I try to register this vehicle into my fleet')]
+    #[Then('I should be informed this this vehicle has already been registered into my fleet')]
+    public function iShouldBeInformedThatThisVehiculeHasAlreadyBeenRegisteredIntoMyFleet(): void
+    {
+        try {
+            $this->fleet->registerVehicle($this->vehicle);
+        } catch (VehicleAlreadyRegisteredException $e) {
+            Assert::assertEquals('Vehicle already registered', $e->getMessage());
+        }
     }
 }
