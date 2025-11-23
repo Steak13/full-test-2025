@@ -2,44 +2,78 @@
 
 namespace Tests\Behat;
 
+use App\CreateFleetCommand;
+use App\CreateFleetHandler;
+use App\CreateVehicleCommand;
+use App\CreateVehicleHandler;
+use App\GetFleetByIdHandler;
+use App\GetFleetByIdQuery;
+use App\GetVehicleByImmatHandler;
+use App\GetVehicleByImmatQuery;
+use App\RegisterVehicleCommand;
+use App\RegisterVehicleHandler;
 use Behat\Behat\Context\Context;
 use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Domain\Exception\VehicleAlreadyRegisteredException;
-use Domain\Fleet;
+use Infra\FleetRepository;
+use Infra\VehicleRepository;
 use PHPUnit\Framework\Assert;
-use Domain\Vehicle;
 
 class FeatureContext implements Context
 {
-    private Fleet $fleet;
-    private Vehicle $vehicle;
+    private const MY_FLEET_ID = '1';
+    private const MY_VEHICLE_PLATE = 'AA-123-BB';
+    private FleetRepository $fleetRepository;
+    private VehicleRepository $vehicleRepository;
+    private CreateFleetHandler $createFleetHandler;
+    private CreateVehicleHandler $createVehicleHandler;
+    private GetFleetByIdHandler $getFleetByIdHandler;
+    private RegisterVehicleHandler $registerVehicleHandler;
+    private GetVehicleByImmatHandler $getVehicleByImmatHandler;
+
+    public function __construct() {
+        $this->fleetRepository = new FleetRepository();
+        $this->vehicleRepository = new VehicleRepository();
+        $this->createFleetHandler = new CreateFleetHandler($this->fleetRepository);
+        $this->getFleetByIdHandler = new GetFleetByIdHandler($this->fleetRepository);
+        $this->createVehicleHandler = new CreateVehicleHandler($this->vehicleRepository);
+        $this->getVehicleByImmatHandler = new GetVehicleByImmatHandler($this->vehicleRepository);
+        $this->registerVehicleHandler = new RegisterVehicleHandler($this->fleetRepository);
+    }
 
     #[Given('my fleet')]
     public function myFleet(): void
     {
-        $this->fleet = new Fleet("1", []);
+        $command = new CreateFleetCommand(self::MY_FLEET_ID, []);
+        $this->createFleetHandler->handle($command);
     }
 
     #[Given('a vehicle')]
     public function aVehicle(): void
     {
-        $this->vehicle = new Vehicle("AA-123-BB");
+        $command = new CreateVehicleCommand(self::MY_VEHICLE_PLATE);
+        $this->createVehicleHandler->handle($command);
     }
 
     #[When('I register this vehicle into my fleet')]
     #[Given('I have registered this vehicle into my fleet')]
     public function iRegisterThisVehicleIntoMyFleet(): void
     {
-        $this->fleet->registerVehicle($this->vehicle);
+        $fleet = $this->getFleetByIdHandler->handle(new GetFleetByIdQuery(self::MY_FLEET_ID));
+        $vehicle = $this->getVehicleByImmatHandler->handle(new GetVehicleByImmatQuery(self::MY_VEHICLE_PLATE));
+        $command = new RegisterVehicleCommand($fleet, $vehicle);
+        $this->registerVehicleHandler->handle($command);
     }
 
     #[Then('this vehicle should be part of my vehicle fleet')]
     public function thisVehicleShouldBePartOfMyVehicleFleet(): void
     {
-        Assert::assertNotNull($this->fleet);
-        Assert::assertTrue($this->fleet->hasVehicle($this->vehicle));
+        $fleet = $this->getFleetByIdHandler->handle(new GetFleetByIdQuery(self::MY_FLEET_ID));
+        $vehicle = $this->getVehicleByImmatHandler->handle(new GetVehicleByImmatQuery(self::MY_VEHICLE_PLATE));
+        Assert::assertNotNull($fleet);
+        Assert::assertTrue($fleet->hasVehicle($vehicle));
     }
 
     #[When('I try to register this vehicle into my fleet')]
@@ -47,9 +81,10 @@ class FeatureContext implements Context
     public function iShouldBeInformedThatThisVehiculeHasAlreadyBeenRegisteredIntoMyFleet(): void
     {
         try {
-            $this->fleet->registerVehicle($this->vehicle);
+            $this->iRegisterThisVehicleIntoMyFleet();
         } catch (VehicleAlreadyRegisteredException $e) {
-            Assert::assertEquals('Vehicle already registered', $e->getMessage());
+            return;
         }
+        Assert::fail('No exception thrown');
     }
 }
