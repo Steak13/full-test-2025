@@ -4,12 +4,18 @@ namespace Tests\Behat;
 
 use App\CreateFleetCommand;
 use App\CreateFleetHandler;
+use App\CreateLocationCommand;
+use App\CreateLocationHandler;
 use App\CreateVehicleCommand;
 use App\CreateVehicleHandler;
 use App\GetFleetByIdHandler;
 use App\GetFleetByIdQuery;
+use App\GetLocationByLatLngCommand;
+use App\GetLocationByLatLngHandler;
 use App\GetVehicleByImmatHandler;
 use App\GetVehicleByImmatQuery;
+use App\ParkVehicleCommand;
+use App\ParkVehicleHandler;
 use App\RegisterVehicleCommand;
 use App\RegisterVehicleHandler;
 use Behat\Behat\Context\Context;
@@ -18,31 +24,38 @@ use Behat\Step\Then;
 use Behat\Step\When;
 use Domain\Exception\VehicleAlreadyRegisteredException;
 use Infra\FleetRepository;
+use Infra\LocationRepository;
 use Infra\VehicleRepository;
 use PHPUnit\Framework\Assert;
 
 class FeatureContext implements Context
 {
-    private const MY_FLEET_ID = '1';
-    private const ANOTHER_FLEET_ID = '2';
-    private const MY_VEHICLE_PLATE = 'AA-123-BB';
-    private FleetRepository $fleetRepository;
-    private VehicleRepository $vehicleRepository;
+    private const string MY_FLEET_ID = '1';
+    private const string ANOTHER_FLEET_ID = '2';
+    private const string MY_VEHICLE_PLATE = 'AA-123-BB';
+    private const float LOCATION_LAT = 1.234;
+    private const float LOCATION_LNG = 5.678;
     private CreateFleetHandler $createFleetHandler;
     private CreateVehicleHandler $createVehicleHandler;
     private GetFleetByIdHandler $getFleetByIdHandler;
     private RegisterVehicleHandler $registerVehicleHandler;
     private GetVehicleByImmatHandler $getVehicleByImmatHandler;
+    private CreateLocationHandler $createLocationHandler;
+    private GetLocationByLatLngHandler $getLocationByLatLngHandler;
+    private ParkVehicleHandler $parkVehicleHandler;
 
     public function __construct() {
-        $this->fleetRepository = new FleetRepository();
-        $this->vehicleRepository = new VehicleRepository();
-        $this->createFleetHandler = new CreateFleetHandler($this->fleetRepository);
-        $this->getFleetByIdHandler = new GetFleetByIdHandler($this->fleetRepository);
-        $this->createVehicleHandler = new CreateVehicleHandler($this->vehicleRepository);
-        $this->getVehicleByImmatHandler = new GetVehicleByImmatHandler($this->vehicleRepository);
-        $this->registerVehicleHandler = new RegisterVehicleHandler($this->fleetRepository);
-    }
+        $fleetRepository = new FleetRepository();
+        $vehicleRepository = new VehicleRepository();
+        $locationRepository = new LocationRepository();
+        $this->createFleetHandler = new CreateFleetHandler($fleetRepository);
+        $this->getFleetByIdHandler = new GetFleetByIdHandler($fleetRepository);
+        $this->createVehicleHandler = new CreateVehicleHandler($vehicleRepository);
+        $this->getVehicleByImmatHandler = new GetVehicleByImmatHandler($vehicleRepository);
+        $this->registerVehicleHandler = new RegisterVehicleHandler($fleetRepository);
+        $this->createLocationHandler = new CreateLocationHandler($locationRepository);
+        $this->getLocationByLatLngHandler = new GetLocationByLatLngHandler($locationRepository);
+        $this->parkVehicleHandler = new ParkVehicleHandler($vehicleRepository);    }
 
     #[Given('my fleet')]
     public function myFleet(): void
@@ -103,5 +116,31 @@ class FeatureContext implements Context
             return;
         }
         Assert::fail('No exception thrown');
+    }
+
+    #[Given('a location')]
+    public function aLocation(): void
+    {
+        $command = new CreateLocationCommand(self::LOCATION_LAT, self::LOCATION_LNG);
+        $this->createLocationHandler->handle($command);
+    }
+
+    #[When('I park my vehicle at this location')]
+    public function iPartThisVehicleAtThisLocation(): void
+    {
+        $vehicle = $this->getVehicleByImmatHandler->handle(new GetVehicleByImmatQuery(self::MY_VEHICLE_PLATE));
+        $location = $this->getLocationByLatLngHandler->handle(new GetLocationByLatLngCommand(self::LOCATION_LAT, self::LOCATION_LNG));
+        $this->parkVehicleHandler->handle(new ParkVehicleCommand($vehicle, $location));
+    }
+
+    #[Then('the known location of my vehicle should verify this location')]
+    public function theKnownLocationOfMyVehicleShouldVerifiyThisLocation(): void
+    {
+        $location = $this->getLocationByLatLngHandler->handle(new GetLocationByLatLngCommand(self::LOCATION_LAT, self::LOCATION_LNG));
+        $vehicle = $this->getVehicleByImmatHandler->handle(new GetVehicleByImmatQuery(self::MY_VEHICLE_PLATE));
+        Assert::assertNotNull($location);
+        Assert::assertNotNull($vehicle);
+        Assert::assertNotNull($vehicle->location);
+        Assert::assertEquals($location, $vehicle->location);
     }
 }
