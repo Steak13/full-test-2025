@@ -24,6 +24,7 @@ use PHPUnit\Framework\Assert;
 class FeatureContext implements Context
 {
     private const MY_FLEET_ID = '1';
+    private const ANOTHER_FLEET_ID = '2';
     private const MY_VEHICLE_PLATE = 'AA-123-BB';
     private FleetRepository $fleetRepository;
     private VehicleRepository $vehicleRepository;
@@ -50,6 +51,13 @@ class FeatureContext implements Context
         $this->createFleetHandler->handle($command);
     }
 
+    #[Given('the fleet of another user')]
+    public function anotherFleet(): void
+    {
+        $command = new CreateFleetCommand(self::ANOTHER_FLEET_ID, []);
+        $this->createFleetHandler->handle($command);
+    }
+
     #[Given('a vehicle')]
     public function aVehicle(): void
     {
@@ -62,6 +70,15 @@ class FeatureContext implements Context
     public function iRegisterThisVehicleIntoMyFleet(): void
     {
         $fleet = $this->getFleetByIdHandler->handle(new GetFleetByIdQuery(self::MY_FLEET_ID));
+        $vehicle = $this->getVehicleByImmatHandler->handle(new GetVehicleByImmatQuery(self::MY_VEHICLE_PLATE));
+        $command = new RegisterVehicleCommand($fleet, $vehicle);
+        $this->registerVehicleHandler->handle($command);
+    }
+
+    #[Given('this vehicle has been registered into the other user\'s fleet')]
+    public function iRegisterThisVehicleIntoAnotherFleet(): void
+    {
+        $fleet = $this->getFleetByIdHandler->handle(new GetFleetByIdQuery(self::ANOTHER_FLEET_ID));
         $vehicle = $this->getVehicleByImmatHandler->handle(new GetVehicleByImmatQuery(self::MY_VEHICLE_PLATE));
         $command = new RegisterVehicleCommand($fleet, $vehicle);
         $this->registerVehicleHandler->handle($command);
