@@ -23,6 +23,7 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Behat\Step\When;
 use Domain\Exception\VehicleAlreadyRegisteredException;
+use Domain\Exception\VehicleParkedAtSameLocationException;
 use Infra\FleetRepository;
 use Infra\LocationRepository;
 use Infra\VehicleRepository;
@@ -126,7 +127,8 @@ class FeatureContext implements Context
     }
 
     #[When('I park my vehicle at this location')]
-    public function iPartThisVehicleAtThisLocation(): void
+    #[Given('my vehicle has been parked into this location')]
+    public function iParkThisVehicleAtThisLocation(): void
     {
         $vehicle = $this->getVehicleByImmatHandler->handle(new GetVehicleByImmatQuery(self::MY_VEHICLE_PLATE));
         $location = $this->getLocationByLatLngHandler->handle(new GetLocationByLatLngCommand(self::LOCATION_LAT, self::LOCATION_LNG));
@@ -142,5 +144,17 @@ class FeatureContext implements Context
         Assert::assertNotNull($vehicle);
         Assert::assertNotNull($vehicle->location);
         Assert::assertEquals($location, $vehicle->location);
+    }
+
+    #[When('I try to park my vehicle at this location')]
+    #[Then('I should be informed that my vehicle is already parked at this location')]
+    public function iPartThisVehicleAtThisLocation(): void
+    {
+        try {
+            $this->iParkThisVehicleAtThisLocation();
+        } catch (VehicleParkedAtSameLocationException $e) {
+            return;
+        }
+        Assert::fail('No exception thrown');
     }
 }
