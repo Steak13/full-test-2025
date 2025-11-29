@@ -14,5 +14,11 @@
     "require-dev": {
         "behat/behat": "^v3.26",
         "phpunit/phpunit": "^12.4"
+    },
+    "require": {
+        "symfony/dependency-injection": "7.3.*",
+        "symfony/config": "7.3.*",
+        "symfony/yaml": "7.3.*",
+        "symfony/framework-bundle": "7.3.*"
     }
 }

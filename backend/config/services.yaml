@@ -1,0 +1,13 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\ConsoleCommand\:
+        resource: '../src/App/ConsoleCommand/*'
+    App\Command\Handler\:
+        resource: '../src/App/Command/Handler/'
+    App\Query\Handler\:
+        resource: '../src/App/Query/Handler/'
+    Infra\:
+        resource: '../src/Infra/'

@@ -7,3 +7,6 @@ gen
 #Composer dependencies
 composer.phar
 /backend/vendor/
+
+#Symfony cache
+/backend/var/cache/*
