@@ -1,9 +1,10 @@
 <?php
 
-namespace App;
+namespace App\Command\Handler;
 
+use App\Command\CreateVehicleCommand;
 use Domain\Vehicle;
-use Infra\VehicleRepository;
+use Infra\Repositories\VehicleRepository;
 
 readonly class CreateVehicleHandler
 {

@@ -1,8 +1,9 @@
 <?php
 
-namespace App;
+namespace App\Command\Handler;
 
-use Infra\FleetRepository;
+use App\Command\RegisterVehicleCommand;
+use Infra\Repositories\FleetRepository;
 
 readonly class RegisterVehicleHandler
 {

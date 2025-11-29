@@ -1,8 +1,8 @@
 <?php
 
-namespace App;
+namespace App\Query;
 
-readonly class GetLocationByLatLngCommand
+readonly class GetLocationByLatLngQuery
 {
     public function __construct(
         public float $lat,

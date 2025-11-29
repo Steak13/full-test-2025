@@ -1,9 +1,10 @@
 <?php
 
-namespace App;
+namespace App\Command\Handler;
 
+use App\Command\CreateFleetCommand;
 use Domain\Fleet;
-use Infra\FleetRepository;
+use Infra\Repositories\FleetRepository;
 
 readonly class CreateFleetHandler
 {

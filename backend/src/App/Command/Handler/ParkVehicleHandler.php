@@ -1,8 +1,9 @@
 <?php
 
-namespace App;
+namespace App\Command\Handler;
 
-use Infra\VehicleRepository;
+use App\Command\ParkVehicleCommand;
+use Infra\Repositories\VehicleRepository;
 
 readonly class ParkVehicleHandler
 {

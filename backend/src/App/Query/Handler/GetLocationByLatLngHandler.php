@@ -1,9 +1,10 @@
 <?php
 
-namespace App;
+namespace App\Query\Handler;
 
+use App\Query\GetLocationByLatLngQuery;
 use Domain\Location;
-use Infra\LocationRepository;
+use Infra\Repositories\LocationRepository;
 
 readonly class GetLocationByLatLngHandler
 {
@@ -12,7 +13,7 @@ readonly class GetLocationByLatLngHandler
     ) {
     }
 
-    public function handle(GetLocationByLatLngCommand $command): ?Location
+    public function handle(GetLocationByLatLngQuery $command): ?Location
     {
         return $this->locationRepository->getByLatAndLng($command->lat, $command->lng);
     }

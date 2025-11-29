@@ -1,6 +1,6 @@
 <?php
 
-namespace App;
+namespace App\Command;
 
 use Domain\Location;
 use Domain\Vehicle;

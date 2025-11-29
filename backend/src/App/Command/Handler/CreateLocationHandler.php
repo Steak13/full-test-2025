@@ -1,9 +1,10 @@
 <?php
 
-namespace App;
+namespace App\Command\Handler;
 
+use App\Command\CreateLocationCommand;
 use Domain\Location;
-use Infra\LocationRepository;
+use Infra\Repositories\LocationRepository;
 
 readonly class CreateLocationHandler
 {

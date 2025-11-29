@@ -1,9 +1,10 @@
 <?php
 
-namespace App;
+namespace App\Query\Handler;
 
+use App\Query\GetVehicleByImmatQuery;
 use Domain\Vehicle;
-use Infra\VehicleRepository;
+use Infra\Repositories\VehicleRepository;
 
 readonly class GetVehicleByImmatHandler
 {

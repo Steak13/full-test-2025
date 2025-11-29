@@ -1,6 +1,6 @@
 <?php
 
-namespace Infra;
+namespace Infra\Repositories;
 
 use Domain\Fleet;
 

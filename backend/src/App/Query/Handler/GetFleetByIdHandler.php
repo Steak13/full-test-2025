@@ -1,9 +1,10 @@
 <?php
 
-namespace App;
+namespace App\Query\Handler;
 
+use App\Query\GetFleetByIdQuery;
 use Domain\Fleet;
-use Infra\FleetRepository;
+use Infra\Repositories\FleetRepository;
 
 readonly class GetFleetByIdHandler
 {

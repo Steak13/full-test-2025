@@ -1,8 +1,8 @@
 <?php
 
-namespace App;
+namespace App\Query;
 
-readonly class CreateVehicleCommand
+readonly class GetVehicleByImmatQuery
 {
     public function __construct(
         public string $immat,
