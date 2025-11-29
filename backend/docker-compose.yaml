@@ -1,0 +1,40 @@
+
+services:
+    app:
+        image: serversideup/php:8.4-cli
+        container_name: app
+        hostname: app
+        command: tail -f /dev/null
+        volumes:
+            - .:/backend
+        working_dir: /backend
+        depends_on:
+            postgres:
+                condition: service_healthy
+        networks:
+            - app
+    postgres:
+        image: postgres:16
+        container_name: app-postgres
+        hostname: postgres
+        ports:
+            - "5433:5432"
+        volumes:
+            - pgdata:/var/lib/postgresql/data
+        environment:
+            POSTGRES_USER: root
+            POSTGRES_PASSWORD: root
+            POSTGRES_DB: app
+        healthcheck:
+            test: ["CMD-SHELL", "/usr/bin/pg_isready -d $$POSTGRES_DB"]
+            start_period: 10s
+            interval: 10s
+            retries: 10
+        networks:
+            - app
+
+networks:
+    app:
+
+volumes:
+    pgdata:

@@ -11,3 +11,8 @@ services:
         resource: '../src/App/Query/Handler/'
     Infra\:
         resource: '../src/Infra/'
+    Infra\DbConnection:
+        arguments:
+            $dsn: 'pgsql:host=postgres;port=5432;dbname=app'
+            $user: 'root'
+            $password: 'root'
