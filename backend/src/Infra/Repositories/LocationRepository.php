@@ -3,25 +3,31 @@
 namespace Infra\Repositories;
 
 use Domain\Location;
+use Infra\DbConnection;
 
-class LocationRepository
+readonly class LocationRepository
 {
-    /** @var Location[] $locations */
-    private array $locations = [];
+    public function __construct(
+        private DbConnection $connection,
+    ) {
+    }
 
     public function save(Location $location): void
     {
-        $key = $this->generateUniqueKey($location->lat, $location->lng);
-        $this->locations[$key] = $location;
+        $this->connection->execute(
+            "INSERT INTO location (id, lat, lng) VALUES ('$location->id', $location->lat, $location->lng)"
+        );
     }
 
     public function getByLatAndLng(float $lat, float $lng): ?Location
     {
-        return $this->locations[$this->generateUniqueKey($lat, $lng)] ?? null;
-    }
+        $result = $this->connection->query(
+            "SELECT * FROM location WHERE lat = $lat AND lng = $lng"
+        );
+        if (count($result) > 0) {
+            return new Location($result[0]['lat'], $result[0]['lng']);
+        }
 
-    private function generateUniqueKey(float $lat, float $lng): string
-    {
-        return sprintf('%F_%F', $lat, $lng);
+        return null;
     }
 }
