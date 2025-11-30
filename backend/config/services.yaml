@@ -5,6 +5,8 @@ services:
 
     App\ConsoleCommand\:
         resource: '../src/App/ConsoleCommand/*'
+    App\Service\:
+        resource: '../src/App/Service/*'
     App\Command\Handler\:
         resource: '../src/App/Command/Handler/'
     App\Query\Handler\:
